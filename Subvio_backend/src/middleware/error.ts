@@ -12,6 +12,11 @@ export function notFoundHandler(_req: Request, res: Response) {
 export function errorHandler(err: unknown, _req: Request, res: Response, _next: NextFunction) {
   if (err instanceof HttpError) return res.status(err.status).json({ message: err.message });
 
+  // Body-parser errors: malformed JSON or a body over the size limit are client errors, not server faults.
+  const bodyError = (err as { type?: string })?.type;
+  if (bodyError === 'entity.parse.failed') return res.status(400).json({ message: 'The request body is not valid JSON' });
+  if (bodyError === 'entity.too.large') return res.status(413).json({ message: 'The request is too large' });
+
   if (err instanceof ZodError) {
     const issue = err.issues[0];
     const field = issue.path.join('.');
