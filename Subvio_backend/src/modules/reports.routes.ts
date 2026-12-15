@@ -160,7 +160,9 @@ router.get('/summary', authorize(...STAFF_ROLES), async (req, res) => {
 });
 
 const csvCell = (v: unknown) => {
-  const s = v instanceof Date ? v.toISOString().slice(0, 10) : String(v ?? '');
+  let s = v instanceof Date ? v.toISOString().slice(0, 10) : String(v ?? '');
+  // Text such as a customer name starting with = + - @ would run as a formula in Excel; a leading ' keeps it as text.
+  if (typeof v === 'string' && /^[=+\-@\t\r]/.test(s)) s = `'${s}`;
   return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 };
 
