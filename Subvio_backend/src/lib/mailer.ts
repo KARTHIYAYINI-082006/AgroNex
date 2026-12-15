@@ -48,8 +48,12 @@ function layout(title: string, body: string) {
   </div>`;
 }
 
+/** Escapes user-entered text (names, plan and product names) before it is placed inside email HTML. */
+export const escapeHtml = (value: unknown) =>
+  String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+
 export const button = (href: string, label: string) =>
-  `<a href="${href}" style="display:inline-block;background:#624477;color:#fff;text-decoration:none;padding:10px 20px;border-radius:8px;font-weight:600">${label}</a>`;
+  `<a href="${escapeHtml(href)}" style="display:inline-block;background:#624477;color:#fff;text-decoration:none;padding:10px 20px;border-radius:8px;font-weight:600">${label}</a>`;
 
 export async function sendMail(to: string, subject: string, title: string, body: string) {
   const html = layout(title, body);

@@ -4,7 +4,7 @@ import { SubscriptionStatus, type Prisma } from '@prisma/client';
 import { prisma, nextNumber } from '../lib/prisma';
 import { HttpError, badRequest, notFound, paged, parseList, searchWhere, zDate, zMoney, zOptionalDate, zOptionalText } from '../lib/http';
 import { addDays, addPeriod, today } from '../lib/dates';
-import { button, sendMailSafe } from '../lib/mailer';
+import { button, escapeHtml, sendMailSafe } from '../lib/mailer';
 import { env } from '../lib/env';
 import { authorize, ownScope, STAFF_ROLES } from '../middleware/auth';
 import { billNextPeriod, priceSubscription, pricingInclude } from '../services/billing';
@@ -199,7 +199,7 @@ router.post('/:id/:action', async (req, res) => {
       sub.customer.email,
       `Quotation ${sub.number} from Subvio`,
       `Your quotation ${sub.number} is ready`,
-      `<p>Hi ${sub.customer.name},</p><p>A new quotation for the <b>${plan.name}</b> plan is waiting for your review.</p>
+      `<p>Hi ${escapeHtml(sub.customer.name)},</p><p>A new quotation for the <b>${escapeHtml(plan.name)}</b> plan is waiting for your review.</p>
        <p style="margin:24px 0">${button(`${env.appUrl}/subscriptions/${sub.id}`, 'Review quotation')}</p>`,
     );
   }

@@ -4,7 +4,7 @@ import { PaymentMethod, type Prisma } from '@prisma/client';
 import { prisma } from '../lib/prisma';
 import { HttpError, badRequest, notFound, paged, parseList, searchWhere, zDate, zOptionalText } from '../lib/http';
 import { today } from '../lib/dates';
-import { button, sendMail } from '../lib/mailer';
+import { button, escapeHtml, sendMail } from '../lib/mailer';
 import { env } from '../lib/env';
 import { authorize, ownScope, STAFF_ROLES } from '../middleware/auth';
 import { recordPayment, runBilling } from '../services/billing';
@@ -88,14 +88,14 @@ invoicesRouter.post('/:id/send', staffOnly, async (req, res) => {
   const invoice = await findInvoice(String(req.params.id), req);
   if (!['CONFIRMED', 'PAID'].includes(invoice.status)) throw badRequest('Confirm the invoice before sending it');
   const rows = invoice.lines
-    .map((l) => `<tr><td style="padding:6px 0">${l.description} × ${l.quantity}</td><td style="text-align:right">${inr(Number(l.amount) + Number(l.taxAmount))}</td></tr>`)
+    .map((l) => `<tr><td style="padding:6px 0">${escapeHtml(l.description)} × ${l.quantity}</td><td style="text-align:right">${inr(Number(l.amount) + Number(l.taxAmount))}</td></tr>`)
     .join('');
   try {
     await sendMail(
       invoice.customer.email,
       `Invoice ${invoice.number} from Subvio`,
       `Invoice ${invoice.number}`,
-      `<p>Hi ${invoice.customer.name},</p>
+      `<p>Hi ${escapeHtml(invoice.customer.name)},</p>
        <p>Here is your invoice for ${invoice.periodStart.toISOString().slice(0, 10)} to ${invoice.periodEnd.toISOString().slice(0, 10)}.</p>
        <table style="width:100%;border-collapse:collapse;font-size:14px">${rows}
          <tr><td style="padding-top:12px;border-top:1px solid #EBE5EF"><b>Total</b></td><td style="padding-top:12px;border-top:1px solid #EBE5EF;text-align:right"><b>${inr(invoice.total)}</b></td></tr>

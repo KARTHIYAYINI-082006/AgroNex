@@ -6,7 +6,7 @@ import { createRemoteJWKSet, jwtVerify } from 'jose';
 import { prisma } from '../lib/prisma';
 import { env } from '../lib/env';
 import { HttpError, badRequest, password, zOptionalText } from '../lib/http';
-import { button, sendMail } from '../lib/mailer';
+import { button, escapeHtml, sendMail } from '../lib/mailer';
 import { authenticate, signToken } from '../middleware/auth';
 
 export const publicUser = {
@@ -123,7 +123,7 @@ router.post('/forgot-password', async (req, res) => {
         user.email,
         'Reset your Subvio password',
         'Reset your password',
-        `<p>Hi ${user.name},</p><p>We received a request to reset your password. This link is valid for 1 hour.</p>
+        `<p>Hi ${escapeHtml(user.name)},</p><p>We received a request to reset your password. This link is valid for 1 hour.</p>
          <p style="margin:24px 0">${button(link, 'Reset password')}</p>
          <p style="color:#81778B;font-size:13px">If you did not request this, you can safely ignore this email.</p>`,
       );

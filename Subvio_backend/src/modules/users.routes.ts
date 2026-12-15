@@ -3,7 +3,7 @@ import { z } from 'zod';
 import type { Prisma } from '@prisma/client';
 import { prisma } from '../lib/prisma';
 import { badRequest, notFound, paged, parseList, password, searchWhere, zOptionalText } from '../lib/http';
-import { button, sendMailSafe } from '../lib/mailer';
+import { button, escapeHtml, sendMailSafe } from '../lib/mailer';
 import { authorize, STAFF_ROLES } from '../middleware/auth';
 import { createPasswordLink, hashPassword, publicUser } from './auth.routes';
 
@@ -59,7 +59,7 @@ customersRouter.post('/', async (req, res) => {
     customer.email,
     'Your Subvio customer portal is ready',
     'Welcome to Subvio',
-    `<p>Hi ${customer.name},</p><p>An account has been created for you so you can view your subscriptions and invoices online.
+    `<p>Hi ${escapeHtml(customer.name)},</p><p>An account has been created for you so you can view your subscriptions and invoices online.
      Set your password to get started (link valid for 72 hours).</p><p style="margin:24px 0">${button(link, 'Set password')}</p>`,
   );
   res.status(201).json(customer);
