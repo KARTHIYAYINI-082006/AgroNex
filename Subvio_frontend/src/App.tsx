@@ -40,7 +40,9 @@ function GuestOnly({ children }: { children: ReactNode }) {
   const [params] = useSearchParams();
   if (loading) return <Loader />;
   const next = params.get('next');
-  return user ? <Navigate to={next?.startsWith('/') ? next : '/'} replace /> : <>{children}</>;
+  // Only same-site paths: "//other.site" would leave the app.
+  const safeNext = next?.startsWith('/') && !next.startsWith('//') && !next.startsWith('/\\') ? next : '/';
+  return user ? <Navigate to={safeNext} replace /> : <>{children}</>;
 }
 
 function RoleGuard({ roles }: { roles: Role[] }) {

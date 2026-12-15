@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { api, tokenStore } from '@/lib/api';
+import { ApiError, api, tokenStore } from '@/lib/api';
 import type { Role, User } from '@/types';
 
 /** Auth endpoints either start a session (token) or report that the account awaits admin approval (message). */
@@ -28,11 +28,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const refresh = useCallback(async () => {
     if (!tokenStore.get()) return setUser(null);
-    try {
-      setUser(await api.get<User>('/auth/me'));
-    } catch {
-      tokenStore.clear();
-      setUser(null);
+    for (let attempt = 0; ; attempt++) {
+      try {
+        return setUser(await api.get<User>('/auth/me'));
+      } catch (err) {
+        // Only a rejected session ends it. A sleeping server or a database waking up (network error, 5xx)
+        // is retried, and the token is kept so the user is not logged out by a cold start.
+        const rejected = err instanceof ApiError && (err.status === 401 || err.status === 403);
+        if (rejected || attempt >= 2) {
+          if (rejected) tokenStore.clear();
+          return setUser(null);
+        }
+        await new Promise((resolve) => setTimeout(resolve, 2000 * (attempt + 1)));
+      }
     }
   }, []);
 
