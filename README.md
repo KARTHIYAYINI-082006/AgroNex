@@ -295,7 +295,9 @@ The backend goes on **Render** and the website on **Vercel**. Deploy the backend
 
 ### Step 1: Backend on Render
 
-Create a **New → Web Service**, connect the GitHub repository, and use these settings:
+**Quickest way:** choose **New → Blueprint** and select the repository. Render reads [`render.yaml`](render.yaml), fills in every setting below, generates `JWT_SECRET`, and asks you only for the secret values (database URLs, `FRONTEND_URL`, Firebase and Brevo).
+
+**Or by hand:** create a **New → Web Service**, connect the GitHub repository, and use these settings:
 
 | Setting | Value |
 | --- | --- |
