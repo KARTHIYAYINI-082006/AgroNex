@@ -1,7 +1,7 @@
 import type { Discount, Prisma } from '@prisma/client';
 import { prisma, nextNumber } from '../lib/prisma';
 import { addDays, addPeriod, today } from '../lib/dates';
-import { badRequest, notFound } from '../lib/http';
+import { HttpError, badRequest, notFound } from '../lib/http';
 
 type Db = Prisma.TransactionClient;
 
@@ -233,11 +233,15 @@ export async function recordPayment(invoiceId: string, input: PaymentInput) {
     if (amount <= 0 || amount > outstanding) {
       throw badRequest(`Amount must be between 0.01 and the outstanding ${outstanding.toFixed(2)}`);
     }
-    await tx.payment.create({ data: { invoiceId, method: input.method, amount, date: input.date, note: input.note ?? null } });
     const amountPaid = round2(Number(invoice.amountPaid) + amount);
-    return tx.invoice.update({
-      where: { id: invoiceId },
+    // Applies only if no other payment landed since the invoice was read (e.g. a double-clicked "Pay"),
+    // so the same balance can never be paid twice.
+    const claimed = await tx.invoice.updateMany({
+      where: { id: invoiceId, status: 'CONFIRMED', amountPaid: invoice.amountPaid },
       data: { amountPaid, status: amountPaid >= Number(invoice.total) ? 'PAID' : 'CONFIRMED' },
     });
+    if (claimed.count === 0) throw new HttpError(409, 'This invoice was just updated. Refresh and try again.');
+    await tx.payment.create({ data: { invoiceId, method: input.method, amount, date: input.date, note: input.note ?? null } });
+    return tx.invoice.findUniqueOrThrow({ where: { id: invoiceId } });
   });
 }
