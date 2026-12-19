@@ -237,13 +237,22 @@ Subscription_management/
 
 **You need:** Node.js 22, and a PostgreSQL database (a free database from [Neon](https://neon.tech) works).
 
+### For teammates: before you start
+
+The `.env` files hold passwords and keys, so they are **not in GitHub**. You only get the `.env.example` templates. Pick one option:
+
+- **Option A: use the team database.** Ask the project owner to send you both `.env` files privately (chat or DM, never by commit). Put them at `Subvio_backend/.env` and `Subvio_frontend/.env`, then follow the steps below, skipping the `cp` lines (they would overwrite your `.env`). **Never run `db:seed`**, because it would delete the team's real accounts.
+- **Option B: use your own database.** Create a free Neon database, copy the `.env.example` files to `.env`, and fill in your own values. Run `db:migrate`, then `db:seed` to load sample data and the demo accounts.
+
+On Windows, the `cp` commands below work in PowerShell. In Command Prompt, use `copy` instead.
+
 ### Step 1: Start the backend
 
 ```bash
 cd Subvio_backend
 cp .env.example .env      # then open .env and fill in your values (see below)
 npm install
-npm run db:migrate        # creates the database tables
+npm run db:migrate        # creates the database tables (safe to re-run)
 npm run dev               # server runs at http://localhost:5000
 ```
 
