@@ -1,0 +1,43 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Noto Sans", "Noto Sans Devanagari", system-ui, sans-serif;
+  --color-background: #f6f4ee;
+  --color-foreground: #1f2a1f;
+  --color-card: #ffffff;
+  --color-muted: #eeeadf;
+  --color-muted-foreground: #66705f;
+  --color-border: #e0dacb;
+  --color-input: #d9d2c0;
+  --color-primary: #2f5d34;
+  --color-primary-hover: #264d2b;
+  --color-primary-foreground: #ffffff;
+  --color-primary-soft: #e4eedf;
+  --color-accent: #e9c46a;
+  --color-accent-soft: #fbf1d6;
+  --color-soil: #8b5e3c;
+  --color-soil-soft: #f3e8dd;
+  --color-destructive: #b83227;
+  --color-destructive-soft: #fbe5e2;
+  --color-success: #2e7d32;
+  --color-success-soft: #e3f2e4;
+  --color-warning: #b7791f;
+  --color-warning-soft: #fdf0d8;
+  --color-info: #2b6cb0;
+  --color-info-soft: #e3eef9;
+  --radius-lg: 0.75rem;
+}
+
+html, body, #root { height: 100%; }
+body {
+  @apply bg-background text-foreground antialiased;
+  font-family: var(--font-sans);
+  -webkit-tap-highlight-color: transparent;
+}
+:lang(hi) body, [lang="hi"] { line-height: 1.6; }
+
+@media print {
+  .no-print { display: none !important; }
+  body { background: white; }
+  .print-area { box-shadow: none !important; border: none !important; }
+}
