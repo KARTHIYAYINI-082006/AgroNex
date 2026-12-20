@@ -2,6 +2,7 @@
 Messages are queued inside the caller's transaction and dispatched after commit by `dispatch_queued`,
 so a messaging failure can never break the main action."""
 import logging
+import re
 
 import httpx
 from sqlalchemy import select
@@ -59,9 +60,13 @@ SMS_TEMPLATES: dict[str, dict[str, str]] = {
 }
 
 
-async def sms_demo(db: AsyncSession) -> bool:
-    """SMS are only stored (never sent) in demo mode, and always while seeded demo data (fictitious numbers) exists."""
-    if get_settings().SMS_MODE != "live":
+async def sms_demo(db: AsyncSession, phone: str | None = None) -> bool:
+    """SMS are only stored (never sent) in demo mode, and always while seeded demo data (fictitious numbers) exists.
+    Numbers in SMS_TEST_NUMBERS are the exception: they always get real SMS, so OTPs can be tested on a real phone."""
+    s = get_settings()
+    if phone and s.FAST2SMS_API_KEY and phone[-10:] in s.sms_test_numbers:
+        return False
+    if s.SMS_MODE != "live":
         return True
     row = await db.get(Setting, "demo_data")
     return bool(row and row.value.get("v"))
@@ -85,7 +90,7 @@ async def queue_sms(db: AsyncSession, farmer: Farmer | None, template: str, para
     if not phone:
         return None
     body = render_sms(template, lang, **params)
-    demo = await sms_demo(db)
+    demo = await sms_demo(db, phone)
     n = Notification(channel="sms", recipient=phone, template=template, language=lang, body=body,
                      status="demo" if demo else "queued", farmer_id=farmer.id if farmer else None,
                      entity_type=entity_type, entity_id=entity_id, sent_at=now_utc() if demo else None)
@@ -132,15 +137,17 @@ async def _send_sms(client: httpx.AsyncClient, n: Notification) -> None:
     if not s.FAST2SMS_API_KEY:
         raise RuntimeError("FAST2SMS_API_KEY not configured")
     number = n.recipient[-10:]
-    r = await client.post(
-        "https://www.fast2sms.com/dev/bulkV2",
-        headers={"authorization": s.FAST2SMS_API_KEY},
-        json={"route": "q", "message": n.body, "language": "unicode" if n.language == "hi" else "english",
-              "flash": 0, "numbers": number},
-    )
+    otp = re.search(r"OTP (\d{4})", n.body) if n.template == "otp" else None
+    if otp and s.FAST2SMS_OTP_ROUTE:  # Fast2SMS's own OTP text: "<code> is your verification code"
+        payload = {"route": "otp", "variables_values": otp.group(1), "flash": 0, "numbers": number}
+    else:
+        payload = {"route": "q", "message": n.body, "language": "unicode" if n.language == "hi" else "english",
+                   "flash": 0, "numbers": number}
+    r = await client.post("https://www.fast2sms.com/dev/bulkV2", headers={"authorization": s.FAST2SMS_API_KEY}, json=payload)
     data = r.json() if r.headers.get("content-type", "").startswith("application/json") else {}
     if r.status_code >= 400 or data.get("return") is False:
-        raise RuntimeError(f"Fast2SMS {r.status_code}: {str(data.get('message') or r.text)[:200]}")
+        # e.g. 999 "complete one transaction of 100 INR", 996 "complete website verification" (account set-up in Fast2SMS)
+        raise RuntimeError(f"Fast2SMS: {str(data.get('message') or r.text)[:200]}")
 
 
 async def _send_email(client: httpx.AsyncClient, n: Notification) -> None:

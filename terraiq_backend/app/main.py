@@ -23,7 +23,8 @@ async def lifespan(_: FastAPI):
 app = FastAPI(title="TerraIQ API", version="1.0.0", lifespan=lifespan,
               description="Dharti Agri Rentals — farm machinery rental management")
 app.add_middleware(
-    CORSMiddleware, allow_origins=settings.cors_origins, allow_credentials=True,
+    CORSMiddleware, allow_origins=settings.cors_origins, allow_origin_regex=settings.CORS_ORIGIN_REGEX or None,
+    allow_credentials=True,
     allow_methods=["*"], allow_headers=["*"], expose_headers=["Content-Disposition"],
 )
 install_handlers(app)

@@ -2,13 +2,19 @@
 import secrets
 from decimal import Decimal
 
-from app.models import Farmer, Field, Machine, Service, Village
+from sqlalchemy import update
+
+from app.models import BookingRequest, Farmer, Field, Machine, Service, Village
 
 RND = lambda: secrets.token_hex(3)  # noqa: E731
 
 
 async def world(db):
     """A tiny fleet: 2 villages, services, 2 tractors, 1 seed drill, 1 harvester, 1 reaper, a farmer with a field."""
+    # Start from an empty queue: requests already waiting in the shared database would otherwise make every
+    # booking here a "queue jump". This runs inside the test transaction, which is rolled back afterwards.
+    await db.execute(update(BookingRequest).where(BookingRequest.status.in_(("new", "callback_pending")))
+                     .values(status="closed"))
     v1 = Village(name_en=f"Alpha-{RND()}", name_hi="अल्फ़ा", bigha_to_acre=Decimal("0.25"), lat=Decimal("22.72"), lng=Decimal("75.86"))
     v2 = Village(name_en=f"Beta-{RND()}", name_hi="बीटा", bigha_to_acre=Decimal("0.4"), lat=Decimal("22.85"), lng=Decimal("75.75"))
     db.add_all([v1, v2])

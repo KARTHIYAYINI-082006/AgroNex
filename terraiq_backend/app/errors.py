@@ -10,6 +10,20 @@ MESSAGES: dict[str, tuple[str, str]] = {
     "unauthorized": ("Please log in again", "कृपया फिर से लॉग इन करें"),
     "forbidden": ("You are not allowed to do this", "आपको इसकी अनुमति नहीं है"),
     "bad_credentials": ("Wrong phone/email or password", "गलत फ़ोन/ईमेल या पासवर्ड"),
+    "google_disabled": ("Google sign-in is not set up on the server", "सर्वर पर Google लॉग इन चालू नहीं है"),
+    "google_invalid": ("Google sign-in failed. Please try again.", "Google लॉग इन नहीं हो पाया। फिर से कोशिश करें।"),
+    "google_no_account": (
+        "No TerraIQ account uses this Google e-mail yet. Create an account first.",
+        "इस Google ईमेल से कोई TerraIQ खाता नहीं है। पहले खाता बनाएँ।",
+    ),
+    "wrong_role": (
+        "This account is not registered for the role you picked. Choose your role and try again.",
+        "यह खाता आपके चुने हुए पद का नहीं है। अपना पद चुनकर फिर से कोशिश करें।",
+    ),
+    "account_pending": (
+        "Your account is waiting for the owner's approval.",
+        "आपका खाता मालिक की मंज़ूरी का इंतज़ार कर रहा है।",
+    ),
     "rate_limited": ("Too many attempts. Please wait a minute.", "बहुत अधिक प्रयास। कृपया एक मिनट रुकें।"),
     "validation_error": ("Some fields are invalid", "कुछ जानकारी सही नहीं है"),
     "duplicate": ("This record already exists", "यह रिकॉर्ड पहले से मौजूद है"),

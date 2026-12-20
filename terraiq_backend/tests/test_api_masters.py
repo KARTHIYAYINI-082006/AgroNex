@@ -21,3 +21,30 @@ async def test_masters_crud(client, owner):
     assert r.status_code == 200 and r.json()["travel_speed_kmph"] == 30
     r = await client.put("/api/v1/settings", headers=h, json={"values": {"bogus": 1}})
     assert r.status_code == 422
+
+
+async def test_signup_creates_inactive_account(client, owner):
+    import secrets
+    phone = "7" + "".join(secrets.choice("0123456789") for _ in range(9))
+    body = {"name": "New Operator", "phone": phone, "role": "operator", "password": "join-pass-123"}
+    r = await client.post("/api/v1/auth/signup", json=body)
+    assert r.status_code == 201, r.text
+    # Cannot sign in until the owner activates the account.
+    r = await client.post("/api/v1/auth/login", json={"login": phone, "password": "join-pass-123"})
+    assert r.status_code == 401
+    assert (await client.post("/api/v1/auth/signup", json=body)).status_code == 409
+    assert (await client.post("/api/v1/auth/signup", json={**body, "role": "owner"})).status_code == 422
+    _, h = owner
+    users = (await client.get("/api/v1/users", headers=h, params={"q": phone})).json()["items"]
+    assert users[0]["active"] is False
+    assert (await client.patch(f"/api/v1/users/{users[0]['id']}", headers=h, json={"active": True})).status_code == 200
+    r = await client.post("/api/v1/auth/login", json={"login": phone, "password": "join-pass-123"})
+    assert r.status_code == 200 and r.json()["user"]["role"] == "operator"
+
+
+async def test_google_login_rejects_forged_token(client):
+    forged = "eyJhbGciOiJSUzI1NiIsImtpZCI6ImJhZCJ9.eyJzdWIiOiJ4In0.c2lnbmF0dXJl"
+    r = await client.post("/api/v1/auth/google", json={"id_token": forged})
+    assert r.status_code == 401 and r.json()["code"] == "google_invalid"
+    body = {"name": "No Secret", "phone": "7000000001", "role": "staff"}
+    assert (await client.post("/api/v1/auth/signup", json=body)).status_code == 422

@@ -2,7 +2,7 @@ from datetime import date, datetime
 from decimal import Decimal
 from typing import Any, Generic, Literal, TypeVar
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator, model_validator
 
 T = TypeVar("T")
 
@@ -51,6 +51,29 @@ class PhoneMixin(BaseModel):
 class LoginIn(BaseModel):
     login: str = Field(min_length=3, max_length=200)
     password: str = Field(min_length=1, max_length=200)
+    role: Role | None = None  # the role picked on the sign-in screen; must be the account's own role
+
+
+class SignupIn(PhoneMixin):
+    """Self sign-up: always creates an inactive account that the owner must switch on."""
+    name: str = Field(min_length=2, max_length=120)
+    phone: str
+    email: EmailStr | None = None
+    role: Literal["staff", "operator", "mechanic"]
+    preferred_language: Lang = "en"
+    password: str | None = Field(default=None, min_length=8, max_length=200)
+    google_token: str | None = Field(default=None, max_length=4096)
+
+    @model_validator(mode="after")
+    def _password_or_google(self):
+        if not (self.password or self.google_token):
+            raise ValueError("password or google_token is required")
+        return self
+
+
+class GoogleIn(BaseModel):
+    id_token: str = Field(min_length=20, max_length=4096)
+    role: Role | None = None
 
 
 class UserOut(ORM):

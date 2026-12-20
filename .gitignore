@@ -28,3 +28,6 @@ npm-debug.log*
 .idea/
 .DS_Store
 Thumbs.db
+
+# Real account list for app.scripts.create_accounts (holds passwords)
+*.local.json

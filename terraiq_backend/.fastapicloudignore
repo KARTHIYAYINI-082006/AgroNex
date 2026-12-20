@@ -1,0 +1,10 @@
+# Never upload local secrets, the local virtualenv, caches or tests to FastAPI Cloud.
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+tests/

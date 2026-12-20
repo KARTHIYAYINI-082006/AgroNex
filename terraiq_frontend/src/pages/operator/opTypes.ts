@@ -10,4 +10,7 @@ export type OpJob = {
     acre_mismatch: boolean; billable_qty: string | null; amount: string | null; otp_expires_at: string | null; otp_attempts: number;
     otp_sent_count: number; confirmed_at: string | null; confirmed_via: string | null;
   };
+  /** What happened to the latest OTP SMS. */
+  otp_delivery: null | "demo" | "queued" | "sent" | "failed";
+  otp_error: string | null;
 };

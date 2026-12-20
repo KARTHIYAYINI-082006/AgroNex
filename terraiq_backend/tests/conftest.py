@@ -5,13 +5,12 @@ import secrets
 
 import pytest
 from httpx import ASGITransport, AsyncClient
-from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
+from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.pool import NullPool
 
 os.environ.setdefault("SMS_MODE", "demo")
 
-from app.config import get_settings  # noqa: E402
-from app.db import get_db  # noqa: E402
+from app.db import get_db, make_engine  # noqa: E402
 from app.main import app  # noqa: E402
 from app.models import User  # noqa: E402
 from app.security import create_token, hash_password  # noqa: E402
@@ -19,8 +18,7 @@ from app.security import create_token, hash_password  # noqa: E402
 
 @pytest.fixture
 async def conn():
-    engine = create_async_engine(get_settings().async_database_url, poolclass=NullPool,
-                                 connect_args={"statement_cache_size": 0})
+    engine = make_engine(poolclass=NullPool)
     async with engine.connect() as c:
         trans = await c.begin()
         yield c

@@ -49,7 +49,7 @@ export default function OpDiesel() {
 
   return (
     <div>
-      <h1 className="mb-3 flex items-center gap-2 text-xl font-semibold"><Fuel className="text-primary" /> {t("diesel.title")}</h1>
+      <h1 className="mb-4 flex items-center gap-2.5 font-display text-[28px] font-semibold tracking-tight [&_svg]:size-7"><Fuel className="text-primary" /> {t("diesel.title")}</h1>
       <Card className="flex flex-col gap-4 p-4">
         <Field label={t("bookings.machine")}>
           <Select className="h-12 text-base" {...form.register("machine_id", { required: true })}>

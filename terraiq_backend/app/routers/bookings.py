@@ -172,9 +172,12 @@ async def cancel(bid: int, body: CancelIn, me: User = Depends(STAFF), db: AsyncS
     if b.status not in ("scheduled", "delayed"):
         raise AppError("invalid_state", 409)
     b.status = "cancelled"
-    if b.request_id and body.requeue:
+    if b.request_id:
         req = await db.get(BookingRequest, b.request_id)
-        req.status = "new"  # keeps its original queue place
+        if body.requeue:
+            req.status = "new"  # keeps its original queue place
+        else:  # not coming back: close it, or it stays "scheduled" with no live booking
+            req.status, req.close_reason = "closed", body.reason
     await audit(db, me.id, "booking.cancel", "booking", bid, reason=body.reason)
     await db.commit()
     return (await booking_outs(db, [b]))[0]

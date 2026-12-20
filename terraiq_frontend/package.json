@@ -11,7 +11,9 @@
     "check:i18n": "node scripts/check-i18n.mjs"
   },
   "dependencies": {
-    "@fontsource/noto-sans": "^5.2.5",
+    "@fontsource-variable/fraunces": "^5.3.2",
+    "@fontsource-variable/geist": "^5.3.1",
+    "@fontsource-variable/geist-mono": "^5.3.1",
     "@fontsource/noto-sans-devanagari": "^5.2.5",
     "@hookform/resolvers": "^5.0.1",
     "@radix-ui/react-dialog": "^1.1.14",
@@ -22,6 +24,7 @@
     "@tanstack/react-router": "^1.120.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "firebase": "^13.5.1",
     "framer-motion": "^12.15.0",
     "i18next": "^25.2.1",
     "lucide-react": "^0.511.0",

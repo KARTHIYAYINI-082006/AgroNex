@@ -88,6 +88,7 @@ class RateLimiter:
 
 login_limiter = RateLimiter(10, 60)
 otp_limiter = RateLimiter(10, 60)
+signup_limiter = RateLimiter(5, 3600)
 
 
 def client_ip(request: Request) -> str:

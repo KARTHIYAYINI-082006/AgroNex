@@ -1,7 +1,7 @@
 import * as React from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { Bell } from "lucide-react";
+import { Bell, BellRing } from "lucide-react";
 import { api } from "@/lib/api";
 import { fmtDateTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -24,20 +24,23 @@ export function AlertsBell() {
   const unread = q.data?.unread ?? 0;
   return (
     <>
-      <button onClick={() => setOpen(true)} className="relative rounded-lg p-2 text-muted-foreground hover:bg-muted" aria-label={t("alerts.title")} title={t("alerts.title")}>
-        <Bell className="size-5" />
-        {unread > 0 && <span className="absolute -top-0.5 -right-0.5 min-w-4 rounded-full bg-destructive px-1 text-[10px] leading-4 font-bold text-white">{unread > 99 ? "99+" : unread}</span>}
+      <button onClick={() => setOpen(true)} className="group relative grid size-10 place-items-center rounded-xl text-muted-foreground transition hover:bg-muted hover:text-foreground cursor-pointer sm:size-9" aria-label={t("alerts.title")} title={t("alerts.title")}>
+        {unread > 0 ? <BellRing className="size-[18px] origin-top text-foreground group-hover:animate-sway" /> : <Bell className="size-[18px]" />}
+        {unread > 0 && (
+          <span className="absolute top-1 right-1 min-w-4 rounded-full bg-destructive px-1 text-center font-mono text-[9px] leading-4 font-bold text-white ring-2 ring-background">{unread > 99 ? "99+" : unread}</span>
+        )}
       </button>
       {open && (
-        <Dialog open onOpenChange={(o) => { setOpen(o); if (!o && unread) void markRead(); }} title={t("alerts.title")} className="max-w-lg"
+        <Dialog open onOpenChange={(o) => { setOpen(o); if (!o && unread) void markRead(); }} title={t("alerts.title")} className="sm:max-w-lg"
           footer={unread > 0 ? <Button variant="outline" onClick={() => void markRead()}>{t("alerts.mark_read")}</Button> : undefined}>
-          {!q.data?.items.length ? <Empty hint={t("alerts.none")} /> : (
-            <ul className="grid max-h-[60vh] gap-2 overflow-y-auto">
+          {!q.data?.items.length ? <Empty hint={t("alerts.none")} icon={<Bell />} /> : (
+            <ul className="grid gap-2">
               {q.data.items.map((a) => (
-                <li key={a.id} className={cn("rounded-lg border p-3 text-sm", !a.read_at && "border-primary/40 bg-primary-soft/40")}>
+                <li key={a.id} className={cn("relative rounded-2xl border p-3.5 pl-4 text-[13px]", a.read_at ? "border-border bg-card" : "border-primary/25 bg-primary-soft/60")}>
+                  {!a.read_at && <span aria-hidden className="absolute top-4 left-1.5 size-1.5 rounded-full bg-primary" />}
                   {a.subject && <p className="font-semibold">{a.subject}</p>}
-                  <p className="whitespace-pre-wrap">{a.body}</p>
-                  <p className="mt-1 text-xs text-muted-foreground">{fmtDateTime(a.created_at)}</p>
+                  <p className="whitespace-pre-wrap text-foreground/85">{a.body}</p>
+                  <p className="mt-1.5 text-[11.5px] text-muted-foreground">{fmtDateTime(a.created_at)}</p>
                 </li>
               ))}
             </ul>

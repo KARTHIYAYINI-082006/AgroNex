@@ -89,23 +89,32 @@ npm run typecheck; npm run check:i18n; npm run build
 
 ---
 
-## 2. Demo logins
+## 2. Accounts and signing in
 
-Log in with a **phone number or email**. Every demo account uses the password on the `SEED_DEMO_PASSWORD` line of `terraiq_backend/.env`.
+On the sign-in screen, pick your role first (**Staff**, **Operator**, **Mechanic** or **Owner**), then enter your phone number or email and your password. The role must be the account's own; a wrong pick gets "This account is not registered for the role you picked". The screen remembers the last role used on that device.
 
-| Role | Phone | Email | Opens | Starts in |
-|---|---|---|---|---|
-| Owner | 9000000001 | owner@terraiq.demo | `/app/dashboard` | English |
-| Staff | 9000000002 | staff1@terraiq.demo | `/app/requests` | English |
-| Operator | 9000000011 | operator1@terraiq.demo | `/op` | English |
-| Mechanic | 9000000031 | mechanic1@terraiq.demo | `/mech` | English |
-| More staff, operators and mechanics | 9000000003, 9000000012–20, 9000000032 | staff2@, operator2–10@, mechanic2@terraiq.demo | | Hindi (field staff default) |
+| Role | Opens | Starts in |
+|---|---|---|
+| Owner | `/app/dashboard` | English |
+| Staff | `/app/requests` | English |
+| Operator | `/op` | Hindi |
+| Mechanic | `/mech` | Hindi |
 
 Every screen has an English / हिंदी switch, and the choice is saved for the user.
 
-`terraiq.demo` is not a real domain. Mail to these addresses is kept in the Outbox and never sent.
+**Real accounts.** Put the people in `terraiq_backend/accounts.local.json`. Every `*.local.json` file is git-ignored, so passwords never reach the repo. The script's docstring shows the format. Then run:
 
-For a real business with no demo data, create the first owner with `python -m app.scripts.create_owner`.
+```powershell
+cd terraiq_backend
+.\.venv\Scripts\python.exe -m app.scripts.create_accounts accounts.local.json --disable-demo
+.\.venv\Scripts\python.exe -m app.scripts.account_tour accounts.local.json --base http://localhost:8000   # optional
+```
+
+- `create_accounts` creates or updates each account and switches it on.
+- `--disable-demo` switches off every seeded `@terraiq.demo` login. The logins are kept, not deleted, because the seeded history points at them. It refuses to run unless a real owner account exists.
+- `account_tour` runs one job through every role with your accounts. Each record it writes is tagged `[Walkthrough]`.
+
+New people can also use **Create account** on the sign-in screen. The owner switches them on in Masters → Users. For an empty database, `python -m app.scripts.create_owner` creates the first owner.
 
 ---
 
@@ -123,7 +132,7 @@ For a real business with no demo data, create the first owner with `python -m ap
    - Book the sarpanch group at the group rate.
    - Board shows each machine and operator by day. In Bookings, the rain button moves a whole day and informs the farmers.
 3. **Stuck in the black soil (1 min).**
-   - On a phone, log in as operator 9000000011 and open today's job.
+   - On a phone, pick **Operator** on the sign-in screen, log in as an operator and open today's job.
    - Enter the start meter. Then enter the end meter, area, 60 stuck minutes and a field photo.
    - The bill shows meter hours minus stuck time. The farmer's OTP confirms it (in demo mode, read it in Outbox).
    - Add a diesel fill. Then, as staff, open Diesel: T-02's fill above 1.3× its average is flagged.
@@ -161,21 +170,30 @@ Install the CLI inside the venv, not globally:
 cd terraiq_backend
 .\.venv\Scripts\python.exe -m pip install -q fastapi-cloud-cli
 .\.venv\Scripts\fastapi.exe login
-.\.venv\Scripts\fastapi.exe deploy        # entry point: app/main.py → app
+.\.venv\Scripts\fastapi.exe deploy        # entry point: [tool.fastapi] in pyproject.toml → app.main:app
 ```
 
-In the FastAPI Cloud dashboard, set every variable from `.env.example`:
-- `FRONTEND_URL` = your Vercel URL
-- `DNS_FALLBACK=0`, `ENV=prod`
+- Dependencies and the Python version (3.13) come from `pyproject.toml`. Keep `requirements.txt` in step with it for local installs.
+- `.fastapicloudignore` keeps `.env`, `.venv` and `tests/` out of the upload.
+- If you deploy from a Git repository instead of the CLI, set **Root Directory** to `terraiq_backend`.
+
+In the FastAPI Cloud dashboard (App → Environment Variables), set every variable from `.env.example`, marking the keys as **Secret**:
+- `ENV=prod`, `DNS_FALLBACK=0`, `DB_WS_TUNNEL=0`
+- `FRONTEND_URL` = your Vercel URL, e.g. `https://terraiq.vercel.app` (no trailing slash)
+- `JWT_SECRET`, `CRON_SECRET`: 32+ random characters each
+- optional `CORS_ORIGINS` (a custom domain) and `CORS_ORIGIN_REGEX` (Vercel preview URLs)
 - `SMS_MODE=live` only after `seed --wipe`
+
+With `ENV=prod` the API refuses to start on placeholder secrets, a `localhost` `FRONTEND_URL` or the dev-only network switches. If a deploy fails at start-up, the log names the variable to fix.
 
 Check `https://<api>/health` → `{"status":"ok","db":"ok"}`.
 
 ### Web app on Vercel
-- Import the repo and set **Root directory** `terraiq_frontend`, framework **Vite**.
-- Build command `npm run build`, output directory `dist`.
-- Environment variable: `VITE_API_URL=https://<your-api>`.
-- `vercel.json` already rewrites every path to `index.html`, so `/s/<token>` and the other deep links work.
+- Import the repo and set **Root directory** `terraiq_frontend`. `vercel.json` sets the framework (Vite), `npm run build` and `dist`.
+- Environment variable: `VITE_API_URL=https://<your-api>`, with no trailing slash. The build stops with a clear message if it is missing.
+- `vercel.json` rewrites every path to `index.html`, so `/s/<token>` and the other deep links work. It also caches `/assets` for a year and adds basic security headers.
+- Google sign-in (optional): add the four `VITE_FIREBASE_*` variables, set `FIREBASE_PROJECT_ID` on the API, and add the Vercel domain under Firebase → Authentication → Settings → Authorized domains.
+- After the first deploy, put the final Vercel URL in the API's `FRONTEND_URL` and redeploy the API, or every call is blocked by CORS.
 
 ### Daily jobs on cron-job.org
 Create a job with these settings:

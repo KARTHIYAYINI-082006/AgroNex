@@ -6,14 +6,14 @@ import { homeFor, useAuth } from "@/lib/auth";
 import { AppShell } from "@/layouts/AppShell";
 import { MobileShell } from "@/layouts/MobileShell";
 import { Loading } from "@/components/ui/misc";
-import Login from "@/pages/Login";
+import AuthPage from "@/pages/Login";
 import { APP_PAGES, OP_PAGES, MECH_PAGES, PUBLIC_PAGES } from "@/pages/registry";
 
 const rootRoute = createRootRoute({
   component: () => (
     <>
       <Outlet />
-      <Toaster richColors position="top-center" closeButton />
+      <Toaster richColors theme="light" position="top-center" closeButton toastOptions={{ className: "!rounded-2xl !shadow-lift !font-sans" }} />
     </>
   ),
   notFoundComponent: () => <Navigate to="/" />,
@@ -22,15 +22,17 @@ const rootRoute = createRootRoute({
 function Home() {
   const { user, loading } = useAuth();
   if (loading) return <Loading />;
-  return <Navigate to={user ? homeFor(user.role) : "/login"} />;
+  return user ? <Navigate to={homeFor(user.role)} /> : <LandingPage />;
 }
 
 const lazyEl = (C: React.ComponentType) => () => (
   <React.Suspense fallback={<Loading />}><C /></React.Suspense>
 );
+const LandingPage = lazyEl(React.lazy(() => import("@/pages/Landing")));
 
 const indexRoute = createRoute({ getParentRoute: () => rootRoute, path: "/", component: Home });
-const loginRoute = createRoute({ getParentRoute: () => rootRoute, path: "/login", component: Login });
+const loginRoute = createRoute({ getParentRoute: () => rootRoute, path: "/login", component: () => <AuthPage mode="signin" /> });
+const signupRoute = createRoute({ getParentRoute: () => rootRoute, path: "/signup", component: () => <AuthPage mode="signup" /> });
 
 const appRoute = createRoute({ getParentRoute: () => rootRoute, path: "/app", component: AppShell });
 const appChildren = Object.entries(APP_PAGES).map(([path, C]) =>
@@ -69,6 +71,7 @@ const publicChildren = Object.entries(PUBLIC_PAGES).map(([path, C]) =>
 const routeTree = rootRoute.addChildren([
   indexRoute,
   loginRoute,
+  signupRoute,
   appRoute.addChildren(appChildren),
   opRoute.addChildren(opChildren),
   mechRoute.addChildren(mechChildren),

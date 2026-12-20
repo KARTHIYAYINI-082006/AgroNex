@@ -8,7 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db import get_db
 from app.errors import AppError
-from app.models import Booking, Farmer, JobLog, Machine, Service, User, Village
+from app.models import Booking, Farmer, JobLog, Machine, Notification, Service, User, Village
 from app.models import Field as FieldM
 from app.schemas import ORM
 from app.security import OPERATOR, STAFF, client_ip, otp_limiter
@@ -71,6 +71,9 @@ class OpJob(BaseModel):
     implement_code: str | None
     crop: str | None
     job: JobLogOut | None
+    # What happened to the latest OTP SMS: demo (stored only) | queued (sending) | sent | failed
+    otp_delivery: str | None = None
+    otp_error: str | None = None
 
 
 class StartIn(BaseModel):
@@ -93,7 +96,13 @@ async def op_job(db: AsyncSession, b: Booking) -> OpJob:
     m = await db.get(Machine, b.machine_id)
     impl = await db.get(Machine, b.implement_id) if b.implement_id else None
     job = (await db.execute(select(JobLog).where(JobLog.booking_id == b.id))).scalar_one_or_none()
-    return OpJob(booking_id=b.id, status=b.status, scheduled_start=b.scheduled_start, scheduled_end=b.scheduled_end,
+    sms = (await db.execute(
+        select(Notification.status, Notification.error)
+        .where(Notification.entity_type == "job_log", Notification.entity_id == job.id, Notification.template == "otp")
+        .order_by(Notification.id.desc()).limit(1)
+    )).first() if job else None
+    return OpJob(otp_delivery=sms.status if sms else None, otp_error=sms.error if sms else None,
+                 booking_id=b.id, status=b.status, scheduled_start=b.scheduled_start, scheduled_end=b.scheduled_end,
                  travel_minutes=b.travel_minutes, farmer_name=f.name, farmer_phone=f.phone, farmer_language=f.preferred_language,
                  village_en=v.name_en, village_hi=v.name_hi, field_name=fl.name, field_acres=fl.area_acres,
                  original_value=fl.original_value, original_unit=fl.original_unit, service_code=s.code,

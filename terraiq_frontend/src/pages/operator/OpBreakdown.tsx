@@ -45,7 +45,7 @@ export default function OpBreakdown() {
 
   return (
     <div>
-      <h1 className="mb-3 flex items-center gap-2 text-xl font-semibold"><AlertOctagon className="text-destructive" /> {t("breakdown.title")}</h1>
+      <h1 className="mb-4 flex items-center gap-2.5 font-display text-[28px] font-semibold tracking-tight [&_svg]:size-7"><AlertOctagon className="text-destructive" /> {t("breakdown.title")}</h1>
       {done !== null && <Card className="mb-3 bg-success-soft p-3 text-sm text-success">{t("breakdown.done", { n: done })}</Card>}
       <Card className="flex flex-col gap-4 p-4">
         <Field label={t("bookings.machine")}>

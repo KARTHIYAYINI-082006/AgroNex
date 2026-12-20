@@ -45,11 +45,11 @@ export default function Board() {
       </>} />
       <div className="mb-3 flex flex-wrap items-center gap-3 text-xs">
         {(["all", "machine", "operator"] as const).map((f) => (
-          <button key={f} onClick={() => setFilter(f)} className={cn("rounded-full border px-3 py-1 cursor-pointer", filter === f ? "border-primary bg-primary-soft text-primary" : "border-border")}>{t(`board.filter_${f}`)}</button>
+          <button key={f} onClick={() => setFilter(f)} className={cn("rounded-full border px-3.5 py-1.5 font-medium transition-colors cursor-pointer", filter === f ? "border-primary/40 bg-primary-soft text-primary" : "border-border bg-card hover:border-primary/25")}>{t(`board.filter_${f}`)}</button>
         ))}
         <span className="ml-auto flex items-center gap-3 text-muted-foreground">
           <span className="flex items-center gap-1"><span className="inline-block h-3 w-5 rounded bg-primary/80" /> {t("board.job")}</span>
-          <span className="flex items-center gap-1"><span className="inline-block h-3 w-5 rounded bg-[repeating-linear-gradient(45deg,#b7791f55_0_4px,transparent_4px_8px)] border border-warning/40" /> {t("board.travel")}</span>
+          <span className="flex items-center gap-1"><span className="inline-block h-3 w-5 rounded bg-[repeating-linear-gradient(45deg,#d9770655_0_4px,transparent_4px_8px)] border border-warning/40" /> {t("board.travel")}</span>
           <span className="flex items-center gap-1"><span className="inline-block h-3 w-5 rounded bg-destructive-soft border border-destructive/30" /> {t("board.away")}</span>
         </span>
       </div>
@@ -83,9 +83,9 @@ export default function Board() {
                       const l = pct(b.blocked_from), s = pct(b.start), e = pct(b.end);
                       if (e <= 0 || l >= 100) return null;
                       return (
-                        <div key={b.booking_id} className="absolute top-1.5 bottom-1.5 flex overflow-hidden rounded-md text-[11px] shadow-sm" style={{ left: `${l}%`, width: `${Math.max(1.5, e - l)}%` }}
+                        <div key={b.booking_id} className="absolute top-1.5 bottom-1.5 flex overflow-hidden rounded-lg text-[11px] shadow-[0_2px_6px_-2px_rgb(22_32_26/0.35)] transition-transform hover:z-10 hover:scale-y-105" style={{ left: `${l}%`, width: `${Math.max(1.5, e - l)}%` }}
                           title={`${b.farmer} · ${i18n.language === "hi" ? b.service_hi : b.service_en} · ${fmtTime(b.start)}–${fmtTime(b.end)} · ${t("board.travel")} ${b.travel_minutes} ${t("units.minutes")}`}>
-                          <div className="h-full bg-[repeating-linear-gradient(45deg,#b7791f55_0_4px,transparent_4px_8px)] border-y border-l border-warning/40" style={{ width: `${((s - l) / Math.max(0.01, e - l)) * 100}%` }} />
+                          <div className="h-full bg-[repeating-linear-gradient(45deg,#d9770655_0_4px,transparent_4px_8px)] border-y border-l border-warning/40" style={{ width: `${((s - l) / Math.max(0.01, e - l)) * 100}%` }} />
                           <div className={cn("flex-1 truncate px-1.5 py-1 leading-tight text-white", b.status === "delayed" ? "bg-warning" : b.status === "completed" ? "bg-success/80" : b.status === "in_progress" ? "bg-info" : "bg-primary/85")}>
                             <span className="font-medium">{b.farmer}</span> · {nameOf(vmap[b.village_id])}
                             <br />{fmtTime(b.start)}–{fmtTime(b.end)}

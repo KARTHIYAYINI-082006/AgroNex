@@ -1,43 +1,206 @@
 @import "tailwindcss";
 
+/* ───────────── TerraIQ design tokens · "Khet" (field) ─────────────
+   Warm parchment surfaces, forest-green primary, ochre harvest accent, terracotta soil.
+   Light and high-contrast on purpose: operators and mechanics read this outdoors in sunlight,
+   and bills and reports print on paper. Text-bearing tones all clear 4.5:1 on their soft fills. */
 @theme {
-  --font-sans: "Noto Sans", "Noto Sans Devanagari", system-ui, sans-serif;
-  --color-background: #f6f4ee;
-  --color-foreground: #1f2a1f;
-  --color-card: #ffffff;
+  --font-sans: "Geist Variable", "Noto Sans Devanagari", system-ui, sans-serif;
+  --font-display: "Fraunces Variable", "Noto Sans Devanagari", Georgia, serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, monospace;
+
+  --color-background: #f5f2ea;
+  --color-foreground: #16201a;
+  --color-card: #fffdf8;
   --color-muted: #eeeadf;
-  --color-muted-foreground: #66705f;
-  --color-border: #e0dacb;
-  --color-input: #d9d2c0;
-  --color-primary: #2f5d34;
-  --color-primary-hover: #264d2b;
-  --color-primary-foreground: #ffffff;
-  --color-primary-soft: #e4eedf;
-  --color-accent: #e9c46a;
-  --color-accent-soft: #fbf1d6;
-  --color-soil: #8b5e3c;
-  --color-soil-soft: #f3e8dd;
-  --color-destructive: #b83227;
-  --color-destructive-soft: #fbe5e2;
-  --color-success: #2e7d32;
-  --color-success-soft: #e3f2e4;
-  --color-warning: #b7791f;
-  --color-warning-soft: #fdf0d8;
-  --color-info: #2b6cb0;
-  --color-info-soft: #e3eef9;
-  --radius-lg: 0.75rem;
+  --color-muted-foreground: #646a5e;
+  --color-border: #e2dccd;
+  --color-input: #d5cdbb;
+
+  --color-primary: #1f6b46;
+  --color-primary-hover: #185a3a;
+  --color-primary-foreground: #fbfaf4;
+  --color-primary-soft: color-mix(in oklab, #1f6b46 11%, transparent);
+  --color-accent: #a4680a;
+  --color-accent-soft: color-mix(in oklab, #d99a1e 18%, transparent);
+  --color-sun: #efb43f;
+  --color-leaf: #7fb069;
+  --color-ink: #0f1812;
+  --color-forest: #11301f;
+
+  --color-soil: #a2472a;
+  --color-soil-soft: color-mix(in oklab, #a2472a 12%, transparent);
+  --color-destructive: #b42318;
+  --color-destructive-soft: color-mix(in oklab, #b42318 10%, transparent);
+  --color-success: #127a52;
+  --color-success-soft: color-mix(in oklab, #127a52 11%, transparent);
+  --color-warning: #a85a06;
+  --color-warning-soft: color-mix(in oklab, #e08a10 16%, transparent);
+  --color-info: #1f5f9e;
+  --color-info-soft: color-mix(in oklab, #1f5f9e 10%, transparent);
+
+  --shadow-soft: 0 1px 0 rgb(255 255 255 / 0.7) inset, 0 1px 2px rgb(22 32 26 / 0.04), 0 2px 6px -2px rgb(22 32 26 / 0.06);
+  --shadow-lift: 0 1px 0 rgb(255 255 255 / 0.7) inset, 0 2px 4px rgb(22 32 26 / 0.04), 0 22px 44px -20px rgb(22 32 26 / 0.28);
+  --shadow-glow: 0 0 0 1px rgb(31 107 70 / 0.25), 0 10px 24px -10px rgb(31 107 70 / 0.55);
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-fade-up: fade-up 0.5s var(--ease-out-soft) both;
+  --animate-fade-in: fade-in 0.2s ease-out both;
+  --animate-fade-out: fade-in 0.15s ease-in reverse both;
+  --animate-pop-in: pop-in 0.24s var(--ease-out-soft) both;
+  --animate-sheet-in: sheet-in 0.32s var(--ease-out-soft) both;
+  --animate-shimmer: shimmer 1.6s linear infinite;
+  --animate-sway: sway 7s ease-in-out infinite;
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-marquee: marquee 40s linear infinite;
+
+  @keyframes fade-up { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+  @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes pop-in { from { opacity: 0; transform: scale(0.97) translateY(6px); } to { opacity: 1; transform: none; } }
+  @keyframes sheet-in { from { transform: translateY(100%); } to { transform: none; } }
+  @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+  @keyframes sway { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
+  @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+  @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 }
 
+/* Forest → leaf: the brand fill for primary actions and the logo tile */
+@utility bg-brand {
+  background-image: linear-gradient(140deg, #164f34 0%, #1f6b46 52%, #2f8a55 100%);
+}
+/* Dawn over the fields: deep forest into harvest gold, for hero panels */
+@utility bg-dawn {
+  background-image:
+    radial-gradient(90% 70% at 85% 0%, rgb(239 180 63 / 0.55), transparent 60%),
+    radial-gradient(70% 60% at 0% 100%, rgb(127 176 105 / 0.35), transparent 65%),
+    linear-gradient(160deg, #0f2a1c 0%, #16402a 45%, #1f5a3a 100%);
+}
+@utility text-gradient {
+  background-image: linear-gradient(95deg, #1f6b46 0%, #4c8f3f 45%, #c4840f 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+@utility text-gradient-sun {
+  background-image: linear-gradient(95deg, #f6d27a 0%, #efb43f 50%, #e9933a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+/* Frosted parchment surface for sticky bars */
+@utility glass {
+  background-color: rgb(250 248 242 / 0.82);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+}
+/* Field furrows: gently curving contour lines, fading out from the top */
+@utility bg-furrows {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='120' viewBox='0 0 240 120'%3E%3Cg fill='none' stroke='%231f6b46' stroke-opacity='0.09' stroke-width='1.2'%3E%3Cpath d='M0 15 C60 5 120 25 180 15 S240 5 240 15'/%3E%3Cpath d='M0 45 C60 35 120 55 180 45 S240 35 240 45'/%3E%3Cpath d='M0 75 C60 65 120 85 180 75 S240 65 240 75'/%3E%3Cpath d='M0 105 C60 95 120 115 180 105 S240 95 240 105'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 240px 120px;
+  mask-image: radial-gradient(ellipse 75% 65% at 50% 0%, black 25%, transparent 75%);
+}
+/* Same furrows in light lines, for dark (forest) panels */
+@utility bg-furrows-light {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='120' viewBox='0 0 240 120'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='0.08' stroke-width='1.2'%3E%3Cpath d='M0 15 C60 5 120 25 180 15 S240 5 240 15'/%3E%3Cpath d='M0 45 C60 35 120 55 180 45 S240 35 240 45'/%3E%3Cpath d='M0 75 C60 65 120 85 180 75 S240 65 240 75'/%3E%3Cpath d='M0 105 C60 95 120 115 180 105 S240 95 240 105'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 240px 120px;
+}
+/* Fine paper grain for large surfaces */
+@utility bg-grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.09 0 0 0 0 0.13 0 0 0 0 0.1 0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+/* Skeleton shimmer */
+@utility skeleton {
+  background-image: linear-gradient(90deg, var(--color-muted) 0%, color-mix(in oklab, var(--color-muted) 40%, white) 50%, var(--color-muted) 100%);
+  background-size: 200% 100%;
+  animation: var(--animate-shimmer);
+}
+/* Scroll reveal: pure CSS, so content is always visible where unsupported */
+@utility reveal {
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      animation: fade-up linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+  }
+}
+@utility font-display-tight {
+  font-family: var(--font-display);
+  font-variation-settings: "opsz" 96, "SOFT" 50;
+  letter-spacing: -0.03em;
+}
+
+/* A grid with no column template gets one shrinkable column instead of growing to its widest
+   content (which pushed phone layouts off-screen). Any grid-cols-* utility still overrides this. */
+@layer base {
+  .grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+:root { color-scheme: light; }
+html { background: var(--color-background); }
 html, body, #root { height: 100%; }
 body {
-  @apply bg-background text-foreground antialiased;
+  @apply text-foreground antialiased;
   font-family: var(--font-sans);
   -webkit-tap-highlight-color: transparent;
+  text-rendering: optimizeLegibility;
 }
+/* Morning sun from the top-right, a green wash from the bottom-left */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(55% 40% at 100% -5%, rgb(239 180 63 / 0.16), transparent 70%),
+    radial-gradient(45% 40% at -5% 105%, rgb(31 107 70 / 0.08), transparent 70%);
+}
+h1, h2, h3 { letter-spacing: -0.02em; text-wrap: balance; }
+td { font-variant-numeric: tabular-nums; }
 :lang(hi) body, [lang="hi"] { line-height: 1.6; }
+/* Devanagari has no serif cut in our stack; keep it upright and a touch heavier in display spots */
+:lang(hi) .font-display, :lang(hi) .font-display-tight { letter-spacing: -0.005em; }
+::selection { background: rgb(31 107 70 / 0.2); color: var(--color-foreground); }
+* { scrollbar-width: thin; scrollbar-color: #cfc7b4 transparent; }
+:focus-visible { outline: 2px solid color-mix(in oklab, var(--color-primary) 70%, transparent); outline-offset: 2px; }
 
+input[type="search"]::-webkit-search-cancel-button { display: none; }
+/* Native date/time pickers match the theme */
+input[type="date"]::-webkit-calendar-picker-indicator,
+input[type="time"]::-webkit-calendar-picker-indicator { opacity: 0.55; cursor: pointer; }
+select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23646a5e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 0.6rem center; appearance: none; }
+
+/* Recharts tooltips */
+.recharts-default-tooltip {
+  background: var(--color-card) !important;
+  border: 1px solid var(--color-border) !important;
+  border-radius: 12px;
+  box-shadow: var(--shadow-lift);
+  font-size: 12px;
+}
+.recharts-legend-item-text { color: var(--color-muted-foreground) !important; font-size: 12px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Paper: bills and reports print plain, without chrome or tints. */
 @media print {
+  :root {
+    --color-background: #fff; --color-card: #fff; --color-muted: #f3f3f0;
+    --color-border: #ddd; --color-input: #ccc;
+  }
   .no-print { display: none !important; }
-  body { background: white; }
+  html, body { background: white; }
+  body::before { display: none; }
   .print-area { box-shadow: none !important; border: none !important; }
+  .print-full { margin: 0 !important; padding: 0 !important; max-width: none !important; }
 }

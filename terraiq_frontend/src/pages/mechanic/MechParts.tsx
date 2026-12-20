@@ -5,7 +5,7 @@ export default function MechParts() {
   const { t } = useTranslation();
   return (
     <div>
-      <h1 className="mb-3 text-xl font-semibold">{t("mech.tab_parts")}</h1>
+      <h1 className="mb-4 font-display text-[28px] font-semibold tracking-tight">{t("mech.tab_parts")}</h1>
       <PartsStock />
     </div>
   );

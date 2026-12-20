@@ -2,7 +2,7 @@ from collections.abc import AsyncIterator
 from datetime import datetime
 
 from sqlalchemy import BigInteger, DateTime, Identity, MetaData, func
-from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
+from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 from app.config import get_settings
@@ -33,14 +33,20 @@ if settings.DNS_FALLBACK:
     from app import dns_fallback
 
     dns_fallback.install()
-engine = create_async_engine(
-    settings.async_database_url,
-    pool_pre_ping=True,
-    pool_size=5,
-    max_overflow=5,
-    pool_recycle=300,
-    connect_args={"statement_cache_size": 0},
-)
+
+
+def make_engine(**kw) -> AsyncEngine:
+    """The one place engines are built (app, Alembic, tests), so DB_WS_TUNNEL applies everywhere."""
+    if settings.DB_WS_TUNNEL:
+        from app import db_tunnel
+
+        kw["async_creator"] = db_tunnel.creator(settings.DATABASE_URL)
+    else:
+        kw["connect_args"] = {"statement_cache_size": 0}
+    return create_async_engine(settings.async_database_url, **kw)
+
+
+engine = make_engine(pool_pre_ping=True, pool_size=5, max_overflow=5, pool_recycle=300)
 SessionLocal = async_sessionmaker(engine, expire_on_commit=False)
 
 

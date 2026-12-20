@@ -82,3 +82,24 @@ async def test_queue_jump_blocked_and_rain_shift(client, db, staff):
     assert shift.status_code == 200 and ok.json()["id"] in shift.json()["moved"]
     moved = await client.get(f"/api/v1/bookings/{ok.json()['id']}", headers=h)
     assert datetime.fromisoformat(moved.json()["scheduled_start"]).astimezone(IST).date().isoformat() > d
+
+
+async def test_cancel_requeue_or_close(client, db, owner):
+    """Cancel + requeue puts the request back in the queue; cancel without requeue closes it with the reason."""
+    w = await world(db)
+    op, _ = await make_user(db, "operator", "hi")
+    _, h = owner  # the owner may book out of queue order (with a reason); earlier seeded requests are waiting
+    d = (datetime.now(IST).date() + timedelta(days=6)).isoformat()
+    for requeue, hour, want in ((True, 8, "new"), (False, 13, "closed")):
+        rid = await new_request(client, h, w, date_=d)
+        b = await client.post("/api/v1/bookings", headers=h, json={
+            "request_id": rid, "start": at(6, hour).isoformat(), "machine_id": w["t1"].id, "operator_id": op.id,
+            "override_reason": "test"})
+        assert b.status_code == 201, b.text
+        c = await client.post(f"/api/v1/bookings/{b.json()['id']}/cancel", headers=h,
+                              json={"reason": "Farmer changed plans", "requeue": requeue})
+        assert c.status_code == 200 and c.json()["status"] == "cancelled"
+        req = (await client.get(f"/api/v1/requests/{rid}", headers=h)).json()
+        assert req["status"] == want
+        if not requeue:
+            assert req["close_reason"] == "Farmer changed plans"
